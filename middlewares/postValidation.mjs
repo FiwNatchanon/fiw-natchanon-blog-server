@@ -1,6 +1,6 @@
 export function validateCreatePost(req, res, next) {
   const { title, image, category_id, description, content, status_id } =
-    req.body;
+    req.body ?? {};
 
   if (
     !title ||
