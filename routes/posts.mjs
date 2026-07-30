@@ -1,5 +1,6 @@
 import { Router } from "express";
 import connectionPool from "../utils/db.mjs";
+import { validateUpdatePost } from "../middlewares/postValidation.mjs";
 
 const postsRouter = Router();
 
@@ -113,7 +114,7 @@ postsRouter.get("/:postId", async (req, res) => {
   }
 });
 
-postsRouter.put("/:postId", async (req, res) => {
+postsRouter.put("/:postId", validateUpdatePost, async (req, res) => {
   const { postId } = req.params;
   const { title, image, category_id, description, content, status_id } =
     req.body;
