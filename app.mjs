@@ -1,6 +1,8 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import healthRouter from "./routes/health.mjs";
+import profilesRouter from "./routes/profiles.mjs";
 import assignmentsRouter from "./routes/assignments.mjs";
 import postsRouter from "./routes/posts.mjs";
 
@@ -10,29 +12,17 @@ const port = process.env.PORT || 4000;
 app.use(
   cors({
     origin: [
-      "http://localhost:5173", // Frontend local (Vite)
-      "http://localhost:3000", // Frontend local (React แบบอื่น)
-      "https://fiw-natchanon-blog.vercel.app", // Frontend ที่ Deploy แล้ว
-      // ✅ ให้เปลี่ยน https://your-frontend.vercel.app เป็น URL จริงของ Frontend ที่ deploy แล้ว
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "https://fiw-natchanon-blog.vercel.app",
     ],
   })
 );
 
 app.use(express.json());
 
-app.get("/health", (req, res) => {
-  res.status(200).json({ message: "OK" });
-});
-
-app.get("/profiles", (req, res) => {
-  res.status(200).json({
-    data: {
-      name: "john",
-      age: 20,
-    },
-  });
-});
-
+app.use("/health", healthRouter);
+app.use("/profiles", profilesRouter);
 app.use("/assignments", assignmentsRouter);
 app.use("/posts", postsRouter);
 
