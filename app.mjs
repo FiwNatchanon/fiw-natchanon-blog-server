@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import assignmentsRouter from "./routes/assignments.mjs";
+import postsRouter from "./routes/posts.mjs";
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -33,10 +34,20 @@ app.get("/profiles", (req, res) => {
 });
 
 app.use("/assignments", assignmentsRouter);
+app.use("/posts", postsRouter);
 
 if (process.env.VERCEL !== "1") {
-  app.listen(port, () => {
+  const server = app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
+  });
+
+  server.on("error", (err) => {
+    if (err.code === "EADDRINUSE") {
+      console.error(`Port ${port} is already in use. Kill the old process first.`);
+    } else {
+      console.error(err.message);
+    }
+    process.exit(1);
   });
 }
 
