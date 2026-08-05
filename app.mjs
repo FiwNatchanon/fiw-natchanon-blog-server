@@ -5,6 +5,7 @@ import healthRouter from "./routes/health.mjs";
 import profilesRouter from "./routes/profiles.mjs";
 import assignmentsRouter from "./routes/assignments.mjs";
 import postsRouter from "./routes/posts.mjs";
+import authRouter from "./routes/auth.mjs";
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -25,6 +26,7 @@ app.use("/health", healthRouter);
 app.use("/profiles", profilesRouter);
 app.use("/assignments", assignmentsRouter);
 app.use("/posts", postsRouter);
+app.use("/auth", authRouter);
 
 if (process.env.VERCEL !== "1") {
   const server = app.listen(port, () => {
