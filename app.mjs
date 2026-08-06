@@ -5,7 +5,8 @@ import healthRouter from "./routes/health.mjs";
 import profilesRouter from "./routes/profiles.mjs";
 import assignmentsRouter from "./routes/assignments.mjs";
 import postsRouter from "./routes/posts.mjs";
-import authRouter from "./routes/auth.mjs";
+import protectUser from "./middlewares/protectUser.mjs";
+import protectAdmin from "./middlewares/protectAdmin.mjs";
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -26,7 +27,14 @@ app.use("/health", healthRouter);
 app.use("/profiles", profilesRouter);
 app.use("/assignments", assignmentsRouter);
 app.use("/posts", postsRouter);
-app.use("/auth", authRouter);
+
+app.get("/protected-route", protectUser, (req, res) => {
+  res.json({ message: "This is protected content", user: req.user });
+});
+
+app.get("/admin-only", protectAdmin, (req, res) => {
+  res.json({ message: "This is admin-only content", admin: req.user });
+});
 
 if (process.env.VERCEL !== "1") {
   const server = app.listen(port, () => {
