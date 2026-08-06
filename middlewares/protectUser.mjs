@@ -1,8 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_ANON_KEY
-);
+
+const supabaseUrl = process.env.SUPABASE_URL || "https://placeholder.supabase.co";
+const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || "placeholder-key";
+
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
 const protectUser = async (req, res, next) => {
   const token = req.headers.authorization?.split(" ")[1];
   if (!token) {
@@ -19,4 +21,5 @@ const protectUser = async (req, res, next) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
+
 export default protectUser;
