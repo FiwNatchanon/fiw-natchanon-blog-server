@@ -165,4 +165,30 @@ postsRouter.delete("/:postId", async (req, res) => {
   }
 });
 
+postsRouter.post("/", async (req, res) => {
+  const { title, image, category_id, description, content, status_id } = req.body;
+
+  if (!title || !category_id || !description || !content || !status_id) {
+    return res.status(400).json({ message: "Missing required fields" });
+  }
+
+  try {
+    const result = await connectionPool.query(
+      `INSERT INTO posts (title, image, category_id, description, content, status_id, date)
+       VALUES ($1, $2, $3, $4, $5, $6, NOW())
+       RETURNING *`,
+      [title, image, category_id, description, content, status_id]
+    );
+
+    return res.status(201).json({
+      message: "Post created successfully",
+      post: result.rows[0],
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Server could not create post due to database connection error",
+    });
+  }
+});
+
 export default postsRouter;
