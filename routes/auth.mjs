@@ -28,15 +28,27 @@ authRouter.post("/register", async (req, res) => {
       email,
       password,
     });
+
     if (supabaseError) {
-      if (supabaseError.code === "user_already_exists") {
+      if (supabaseError.code === "user_already_exists" || supabaseError.message?.includes("already registered")) {
         return res
           .status(400)
           .json({ error: "User with this email already exists" });
       }
       return res
         .status(400)
-        .json({ error: "Failed to create user. Please try again." });
+        .json({ error: supabaseError.message || "Failed to create user. Please try again." });
+    }
+
+    if (!data?.user) {
+      return res.status(400).json({ error: "Failed to create user on Supabase" });
+    }
+
+    // Supabase returns identities as [] if email is already registered
+    if (data.user.identities && data.user.identities.length === 0) {
+      return res
+        .status(400)
+        .json({ error: "User with this email already exists" });
     }
 
     const supabaseUserId = data.user.id;
@@ -47,12 +59,20 @@ authRouter.post("/register", async (req, res) => {
     `;
     const values = [supabaseUserId, username, name, "user"];
     const { rows } = await pool.query(query, values);
+
     res.status(201).json({
       message: "User created successfully",
       user: rows[0],
     });
   } catch (error) {
-    res.status(500).json({ error: "An error occurred during registration" });
+    console.error("Registration error:", error);
+    if (error.code === "23505") { // Unique constraint violation in Postgres
+      if (error.constraint?.includes("username")) {
+        return res.status(400).json({ error: "This username is already taken" });
+      }
+      return res.status(400).json({ error: "User with this email or ID already exists" });
+    }
+    res.status(500).json({ error: error.message || "An error occurred during registration" });
   }
 });
 
