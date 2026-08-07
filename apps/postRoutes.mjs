@@ -30,7 +30,7 @@ postRouter.post("/", [imageFileUpload, protectAdmin], async (req, res) => {
     }
 
     const file = req.files.imageFile[0];
-    const bucketName = "my-personal-blog";
+    const bucketName = "fiw-natchanon-blog";
     const filePath = `posts/${Date.now()}_${file.originalname}`;
 
     // 2) อัปโหลดไฟล์ไปยัง Supabase Storage
