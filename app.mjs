@@ -4,13 +4,14 @@ import cors from "cors";
 import healthRouter from "./routes/health.mjs";
 import profilesRouter from "./routes/profiles.mjs";
 import assignmentsRouter from "./routes/assignments.mjs";
-import postsRouter from "./routes/posts.mjs";
+import postRoutes from "./apps/postRoutes.mjs";
 import authRouter from "./routes/auth.mjs";
 import protectUser from "./middlewares/protectUser.mjs";
 import protectAdmin from "./middlewares/protectAdmin.mjs";
 
+
 const app = express();
-const port = process.env.PORT || 4000;
+const port = process.env.PORT;
 
 app.use(
   cors({
@@ -27,7 +28,7 @@ app.use(express.json());
 app.use("/health", healthRouter);
 app.use("/profiles", profilesRouter);
 app.use("/assignments", assignmentsRouter);
-app.use("/posts", postsRouter);
+app.use("/posts", postRoutes);
 app.use("/auth", authRouter);
 
 app.get("/protected-route", protectUser, (req, res) => {
